@@ -137,6 +137,11 @@ p{margin:0}
 .tk{display:flex;flex-wrap:wrap;gap:4px;max-width:160px;margin-top:8px}.tk i{width:22px;height:22px;border-radius:5px;border:2px solid #1a263855}.tk i.on{border-color:#1a2638}
 #key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;margin-top:10px}#key i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
 </style>
+<style>
+#net{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:7;width:max-content;max-width:calc(100% - 32px);background:#fff;color:#10243f;border:3px solid #10243f;border-radius:10px;font-weight:700;padding:12px 18px 9px;text-align:center}
+#net[hidden]{display:none}#net button{margin-left:12px;min-height:44px}
+</style>
+<div id="net" role="status" hidden></div>
 <section id="book" role="dialog" aria-label="Spotter's notebook"><header><h2>Spotter's notebook</h2><button id="shut">Close</button></header>
 <p id="tot"></p><div id="key"></div><div id="makes"></div></section>
 
@@ -622,7 +627,7 @@ function step(dt){
   if(mode=='play'){behind();if(ZB>=2.5)tgt=null;if(!tgt&&!trn&&ZB<2.5){tgt=cars.filter(o=>o.spot&&o.side==side&&!o.done&&o.z<185&&o.z>14).sort((a,b)=>a.z-b.z)[0]||null;since=0}
   $('time').textContent=Math.max(0,Math.ceil(g.t));wave(!!wavable());if(g.t<=0)end(true)}}
  cars=cars.filter(o=>o.z>-660)}
-function show(id){for(const e of document.querySelectorAll('.ov'))e.classList.toggle('on',e.id==id)}
+function show(id){setTimeout(netBar);for(const e of document.querySelectorAll('.ov'))e.classList.toggle('on',e.id==id)}
 // run the road for a bit before you arrive, so it is never empty
 function fill(n){for(let i=0;i<n;i++){spawn(.1);for(const o of cars)o.z-=o.v*.1}if(zen)return;for(const q of[0,1])for(let i=0;i<13;i++){const l=i%3==0,z=-25-i*40-R()*14;cars.push(l?{k:'lorry',dr:mkDriver(),side:q,x:pick([9.75,6.3]),z,v:SH[sh].v,w:2.5,m:pick(MAKES),h:pick(HAUL)}:mkCar(q,2.8,z))}}
 function freeViews(){for(const v of VS)if(v?.w3&&W3){const g=W3.gl;for(const J of[v.w3.I,v.w3.med,v.w3.rail])for(const q of Object.values(J)){g.deleteBuffer(q.b);g.deleteVertexArray(q.v)}v.w3.all.forEach(b=>g.deleteBuffer(b));g.deleteVertexArray(v.w3.gv);g.deleteVertexArray(v.w3.bv);if(v.w3.sm)g.deleteTexture(v.w3.sm)}VS.length=0;}
@@ -827,6 +832,16 @@ function turning(S,dt){trn.t+=dt/.55;const p=Math.min(1,trn.t),e=p*p*(3-2*p),mw=
 function behind(){const a=cars.filter(o=>o.spot&&o.side!=side&&!o.done&&o.z<185&&o.z>9),b=$('turn'),n=mode=='play'?a.length:0,hot=n>0&&a.some(o=>o.z<90),k=n+'|'+hot;if(b.dataset.k==k)return;b.dataset.k=k;b.className=hot?'hot':'';$('tn').textContent=n||'';b.setAttribute('aria-label',`Cross over. ${n} lorries on the other side`)}
 
 
+/* ---------- offline copy (only on its own website; the helper is sw.js) ---------- */
+let update=false;
+function netBar(){const n=$('net');if(update&&mode=='home'){if(!n.querySelector('button')){n.textContent='New update ready';const b=document.createElement('button');b.id='upd';b.textContent='Load it';b.onclick=()=>{b.disabled=true;navigator.serviceWorker.controller?.postMessage('swap')};n.append(b)}n.hidden=false}else if(update||mode!='home')n.hidden=true}
+if('serviceWorker'in navigator&&window.top===window&&/^https?:$/.test(location.protocol)){const sw=navigator.serviceWorker;let asked=0;
+ const ask=()=>{if(!navigator.onLine||update||Date.now()-asked<6e5||!sw.controller)return;asked=Date.now();sw.controller.postMessage('check')};
+ sw.addEventListener('message',e=>{if(e.data=='update'){update=true;netBar()}if(e.data=='swapped')location.reload()});
+ sw.register('sw.js',{updateViaCache:'none'}).then(()=>sw.ready).then(()=>{let seen=0;try{seen=localStorage.getItem('bridge-offline');localStorage.setItem('bridge-offline',1)}catch(e){}
+  if(!seen){navigator.storage?.persist?.().catch(()=>{});if(mode=='home'&&!update){const n=$('net');n.textContent='Ready to play offline';n.hidden=false;setTimeout(()=>{if(!update)n.hidden=true},6000)}}
+  setTimeout(ask,4000)}).catch(()=>{});
+ addEventListener('online',ask);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ask()})}
 /* ---------- real lorries: the player's own photos, kept in this browser ---------- */
 let shots=[],db;
 function crop(x,p,n){const w=p.im.width,h=p.im.height,k=Math.min(w,h)*.8;x.drawImage(p.im,cl(p.x*w-k/2,0,w-k),cl(p.y*h-k/2,0,h-k),k,k,0,0,n,n)}
