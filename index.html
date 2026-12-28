@@ -33,7 +33,34 @@ button.go{background:var(--hi);color:#10243f;border-color:var(--hi)}
 h1,h2{margin:0;line-height:1.05;font-weight:900}
 p{margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style></head><body class="title">
+
+<style>
+/* loading and title screen */
+.title #hud,.title #pad,.title #turn,.title #zoom,.title #stick,.title #kb,.title .ov,.title #say{display:none!important}
+#boot{position:fixed;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(22px,5vh,44px);padding:20px 16px 27vh;background:linear-gradient(#33386f,#a45a7d 34%,#ff9e57 62%,#ffd08a 73%,#50495a 73%,#3a3542);transition:background-color 1s;overflow:hidden}
+.title #boot{display:flex}
+#boot .plate{background:#0a4f9e;border:5px solid #fff;outline:7px solid #0a4f9e;border-radius:20px;padding:24px clamp(20px,6vw,44px) 16px;text-align:center;box-shadow:0 14px 40px #1a103055}
+#boot h2{font-size:clamp(40px,11vw,76px)}#boot .plate p{font-size:clamp(16px,4.4vw,22px);font-weight:700;margin-top:8px;text-wrap:balance}
+#bl2{width:min(100%,440px);text-align:center;font-weight:700;text-shadow:0 1px 3px #1a103099}
+#bar{height:14px;border:3px solid #fff;border-radius:9px;background:#1a103066;overflow:hidden;margin:8px 0 10px}#bar i{display:block;height:100%;width:0;background:#ffe11f}
+#tip{min-height:3em;font-weight:500}
+#skip{margin-top:4px}
+#rig{position:absolute;left:0;bottom:15.5vh;width:clamp(120px,26vw,210px);transition:transform .5s linear}
+#rig g{transform-box:fill-box;transform-origin:center;animation:wh .5s linear infinite}@keyframes wh{to{transform:rotate(360deg)}}
+#lane{position:absolute;left:0;right:0;bottom:9vh;height:6px;background:repeating-linear-gradient(90deg,#fff 0 60px,#fff0 60px 130px);animation:ln .7s linear infinite}@keyframes ln{to{background-position-x:-130px}}
+#go{display:none;font-size:24px;min-height:62px;padding:12px 44px 8px;box-shadow:0 8px 24px #1a103066}
+#boot.done{background:none;padding-bottom:16vh}#boot.done #go{display:block}#boot.done #bl2,#boot.done #rig,#boot.done #lane{display:none}
+.ol{font-size:15px;font-weight:700;text-align:center}.ol[hidden]{display:none}#boot .ol{text-shadow:0 1px 3px #000a}
+</style>
+<section id="boot" aria-label="Bridge Spotter">
+<div class="plate"><h2>Bridge Spotter</h2><p>Spot lorries and cars from the bridge</p></div>
+<div id="bl2"><span id="bs" role="status">Loading</span><div id="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><i></i></div><p id="tip"></p><button id="skip" hidden>Play without 3D</button></div>
+<button class="go" id="go">Start game</button><p class="ol" hidden>Offline ready</p>
+<div id="lane"></div>
+<svg id="rig" viewBox="0 0 210 92" aria-hidden="true"><path fill="#c4302b" d="M4 6h136v62H4z"/><path fill="#fff" d="M4 6h136v4H4z"/><circle cx="50" cy="37" r="18" fill="none" stroke="#fff" stroke-width="4"/><path fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" d="M41 46V29l9 11 9-11v17"/><path fill="#fff" d="M78 30h48v5H78zM78 40h34v5H78z"/><path fill="#c4302b" d="M146 14h38q9 0 12 10l8 24v22h-58z"/><path fill="#26394c" d="M166 21h18q5 0 7 7l5 16h-30z"/><path fill="#23272c" d="M4 68h200v7H4z"/><path fill="#ffe9a8" d="M199 54h6v9h-6z"/><path fill="#ffd45e" d="M152 8h7v6h-7zM166 8h7v6h-7z"/>
+<g><circle cx="28" cy="77" r="12" fill="#15171b"/><path stroke="#b9c2ca" stroke-width="3" d="M22 77h12M28 71v12"/></g><g><circle cx="56" cy="77" r="12" fill="#15171b"/><path stroke="#b9c2ca" stroke-width="3" d="M50 77h12M56 71v12"/></g><g><circle cx="180" cy="77" r="12" fill="#15171b"/><path stroke="#b9c2ca" stroke-width="3" d="M174 77h12M180 71v12"/></g></svg>
+</section>
 
 <style>
 #hud{display:flex;align-items:center;gap:clamp(8px,2.6vw,14px);padding:8px 16px;flex:none}
@@ -82,6 +109,7 @@ p{margin:0}
 .sign{margin:auto;background:var(--blue);border:4px solid #fff;outline:6px solid var(--blue);border-radius:16px;padding:20px;width:min(100%,470px);display:grid;gap:14px}
 .sign h1{font-size:clamp(34px,9vw,50px)}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 130px}
+#home .sign{gap:11px;padding:14px 20px 12px}#home h1{font-size:clamp(30px,8vw,46px)}
 #shifts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #shifts button{padding:9px 2px 6px;font-size:15px}
 #shifts small{display:block;font-weight:500;font-size:13px;margin-top:3px}
@@ -97,6 +125,7 @@ p{margin:0}
 <div class="row"><button class="go" id="start">Start spotting</button><button class="nb">Spotter's notebook</button></div>
 <button id="chill">Just watch the traffic</button>
 <button id="toReal">Real lorries: use your own photos</button>
+<p class="ol" hidden>Offline ready</p>
 </div></section>
 <style>
 #bl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;text-align:center}
@@ -631,7 +660,7 @@ function show(id){setTimeout(netBar);for(const e of document.querySelectorAll('.
 // run the road for a bit before you arrive, so it is never empty
 function fill(n){for(let i=0;i<n;i++){spawn(.1);for(const o of cars)o.z-=o.v*.1}if(zen)return;for(const q of[0,1])for(let i=0;i<13;i++){const l=i%3==0,z=-25-i*40-R()*14;cars.push(l?{k:'lorry',dr:mkDriver(),side:q,x:pick([9.75,6.3]),z,v:SH[sh].v,w:2.5,m:pick(MAKES),h:pick(HAUL)}:mkCar(q,2.8,z))}}
 function freeViews(){for(const v of VS)if(v?.w3&&W3){const g=W3.gl;for(const J of[v.w3.I,v.w3.med,v.w3.rail])for(const q of Object.values(J)){g.deleteBuffer(q.b);g.deleteVertexArray(q.v)}v.w3.all.forEach(b=>g.deleteBuffer(b));g.deleteVertexArray(v.w3.gv);g.deleteVertexArray(v.w3.bv);if(v.w3.sm)g.deleteTexture(v.w3.sm)}VS.length=0;}
-function start(r,z){audio();zen=!!z;document.body.classList.toggle('zen',zen);mode='play';g=r||{t:60,s:0,k:0,l:5,ok:0,all:0,nw:0,honk:0};cars=[];bag=[];tgt=null;sp=[.2,2.5];freeViews();side=0;trn=null;zoomOut();CX=2.5;ZB=0;still();fill(zen?700:Math.round(372/SH[sh].v*10));show();pad();hud();$('say').className='';if(zen)say('Tap a vehicle, then zoom in on it')}
+function start(r,z){if(title){const k=sh;closeTitle();sh=k}audio();zen=!!z;document.body.classList.toggle('zen',zen);mode='play';g=r||{t:60,s:0,k:0,l:5,ok:0,all:0,nw:0,honk:0};cars=[];bag=[];tgt=null;sp=[.2,2.5];freeViews();side=0;trn=null;zoomOut();CX=2.5;ZB=0;still();fill(zen?700:Math.round(372/SH[sh].v*10));show();pad();hud();$('say').className='';if(zen)say('Tap a vehicle, then zoom in on it')}
 function end(won){still();mode='over';tgt=null;wave(false);const bst=g.s>(PR().best[sh]||0);if(bst)PR().best[sh]=g.s;const un=won&&PR().done<=sh&&sh<3;if(won&&sh<4)PR().done=Math.max(PR().done,Math.min(3,sh+1));save();
  $('oh').textContent=won?'Shift complete':'Out of biscuits';$('big').textContent=g.s;
  $('ot').textContent=`${bst&&g.s?'New best for this shift. ':`Best: ${PR().best[sh]||0}. `}${g.ok} of ${g.all} ${gm=='car'?'cars':'lorries'} called right, ${sh<4?g.nw+' new in the notebook, ':''} ${g.honk} honk${g.honk==1?'':'s'}.${un?` ${SH[sh+1].n} shift unlocked.`:''}`;
@@ -678,7 +707,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){hold();amb
 // resize just before drawing, so the picture never blinks
 let fresh=true;function fitCv(){fresh=false;W=cv.clientWidth||300;H=cv.clientHeight||300;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D}fitCv();const ro=new ResizeObserver(()=>fresh=true);ro.observe(cv);document.fonts?.ready.then(()=>{for(const v of VS)if(v)v.tex=null});
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;ambience(dt);fms=fms*.96+dt*40;document.body.classList.toggle('noui',hid&&mode=='play');if(fresh)fitCv();requestAnimationFrame(loop);if($('book').classList.contains('on'))return;
- if(mode!='hold')step(dt);const S=view();c.setTransform(D,0,0,D,0,0);if(trn)return turning(S,mode=='hold'?0:dt);scene(S);if(mode=='play'||mode=='hold')scope(S)}
+ if(title&&!calm.matches)CX=2.5+Math.sin(clock*.13)*4;if(mode!='hold')step(dt);const S=view();c.setTransform(D,0,0,D,0,0);if(trn)return turning(S,mode=='hold'?0:dt);scene(S);if(mode=='play'||mode=='hold')scope(S)}
 /* ---------- the 3D landscape: Blender models in world3d.js, drawn in WebGL with the same camera as the traffic ---------- */
 let W3=null;const layer=[0,1,2].map(()=>mk(1,1));
 const GLSL=`#version 300 es
@@ -834,12 +863,11 @@ function behind(){const a=cars.filter(o=>o.spot&&o.side!=side&&!o.done&&o.z<185&
 
 /* ---------- offline copy (only on its own website; the helper is sw.js) ---------- */
 let update=false;
-function netBar(){const n=$('net');if(update&&mode=='home'){if(!n.querySelector('button')){n.textContent='New update ready';const b=document.createElement('button');b.id='upd';b.textContent='Load it';b.onclick=()=>{b.disabled=true;navigator.serviceWorker.controller?.postMessage('swap')};n.append(b)}n.hidden=false}else if(update||mode!='home')n.hidden=true}
-if('serviceWorker'in navigator&&window.top===window&&/^https?:$/.test(location.protocol)){const sw=navigator.serviceWorker;let asked=0;
+function netBar(){const n=$('net');if(update&&mode=='home'&&!title){if(!n.querySelector('button')){n.textContent='New update ready';const b=document.createElement('button');b.id='upd';b.textContent='Load it';b.onclick=()=>{b.disabled=true;navigator.serviceWorker.controller?.postMessage('swap')};n.append(b)}n.hidden=false}else if(update||mode!='home')n.hidden=true}
+function offline(){if(!('serviceWorker'in navigator&&window.top===window&&/^https?:$/.test(location.protocol)))return;const sw=navigator.serviceWorker;let asked=0;
  const ask=()=>{if(!navigator.onLine||update||Date.now()-asked<6e5||!sw.controller)return;asked=Date.now();sw.controller.postMessage('check')};
  sw.addEventListener('message',e=>{if(e.data=='update'){update=true;netBar()}if(e.data=='swapped')location.reload()});
- sw.register('sw.js',{updateViaCache:'none'}).then(()=>sw.ready).then(()=>{let seen=0;try{seen=localStorage.getItem('bridge-offline');localStorage.setItem('bridge-offline',1)}catch(e){}
-  if(!seen){navigator.storage?.persist?.().catch(()=>{});if(mode=='home'&&!update){const n=$('net');n.textContent='Ready to play offline';n.hidden=false;setTimeout(()=>{if(!update)n.hidden=true},6000)}}
+ sw.register('sw.js',{updateViaCache:'none'}).then(()=>sw.ready).then(()=>{document.querySelectorAll('.ol').forEach(e=>e.hidden=false);navigator.storage?.persist?.().catch(()=>{});
   setTimeout(ask,4000)}).catch(()=>{});
  addEventListener('online',ask);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ask()})}
 /* ---------- real lorries: the player's own photos, kept in this browser ---------- */
@@ -859,7 +887,21 @@ $('pl').oninput=e=>{const i=e.target.dataset.i;if(e.target.type=='color'){Object
 $('pl').onclick=e=>{const t=e.target,i=t.dataset.i;if(t.matches('.x')){shots.splice(i,1);store();list()}else if(t.matches('canvas[data-i]')){const p=shots[i],b=t.getBoundingClientRect(),w=p.im.width,h=p.im.height,k=Math.min(w,h)*.8,f=(v,d,u)=>cl((cl(v*d,k/2,d-k/2)+(u-.5)*k)/d,k/2/d,1-k/2/d);p.x=f(p.x,w,(e.clientX-b.left)/b.width);p.y=f(p.y,h,(e.clientY-b.top)/b.height);crop(t.getContext('2d'),p,240);if(!p.cu){p.col=p.h=null;$('lc'+i).value=livery(p)[1];trailer(i)}store()}};
 $('rgo').onclick=()=>{gm='lorry';$('real').classList.remove('on');sh=4;start()};
 try{const q=indexedDB.open('bridge-spotter',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>{db=q.result;const a=db.transaction('s').objectStore('s').get('all');a.onsuccess=async()=>{const o=[];for(const p of a.result||[])try{o.push({...p,im:await load(p.src)})}catch(e){}shots=[...o,...shots];if($('real').classList.contains('on'))list();else tally()}}}catch(e){}
-mute();home();{const q=document.createElement('script');q.src='cab3d.js';q.onload=boot3d;document.body.append(q);const w=document.createElement('script');w.src='world3d.js';w.onload=bootWorld;const k=document.createElement('script');k.src='cars3d.js';k.onload=k.onerror=()=>document.body.append(w);document.body.append(k)}
+mute();home();/* ---------- loading and title screen ---------- */
+let title=true;
+{const NEED={"cab3d.js": 1486562, "cars3d.js": 2527116, "world3d.js": 1178456},TOTAL=Object.values(NEED).reduce((a,b)=>a+b),got={},TIPS=['Wave at a driver and they flash their lights.','Each make has its own badge, grille and lights.','Calling a lorry early scores more.','Cross over to spot from the other side.','Zoom right in to see the driver.','Just watch has no timer and no score.'];
+ let pc=0,over=false,tn=Math.random()*TIPS.length|0;const tip=()=>$('tip').textContent=TIPS[tn++%TIPS.length];tip();const tt=setInterval(tip,3500);
+ const at=(v,t)=>{pc=Math.max(pc,v);$('bar').firstElementChild.style.width=pc+'%';$('bar').setAttribute('aria-valuenow',Math.round(pc));$('rig').style.transform=`translateX(calc(${pc/100} * (100vw - 100%)))`;if(t)$('bs').textContent=t};
+ const sum=()=>at(Object.values(got).reduce((a,b)=>a+b,0)/TOTAL*88);
+ // read each model file as it arrives so the bar shows real bytes, then run it; fall back to a plain script tag
+ const pull=async f=>{let code='';try{const q=await fetch(f);if(!q.ok||!q.body)throw 0;const rd=q.body.getReader(),dec=new TextDecoder();got[f]=0;for(;;){const {done,value}=await rd.read();if(done)break;code+=dec.decode(value,{stream:true});got[f]=Math.min(NEED[f],got[f]+value.length);sum()}code+=dec.decode()}catch(e){code=''}
+  await new Promise(ok=>{const q=document.createElement('script');if(code){q.textContent=code;document.body.append(q);q.remove();ok()}else{q.onload=q.onerror=ok;q.src=f;document.body.append(q)}});got[f]=NEED[f];sum()};
+ const wait=(ok,ms)=>new Promise(go=>{const t0=performance.now(),f=()=>ok()||performance.now()-t0>ms?go():setTimeout(f,60);f()});
+ const done=()=>{if(over)return;over=true;clearInterval(tt);at(100);if(title){sh=2;freeViews();fill(420);$('boot').classList.add('done');$('go').focus({preventScroll:true})}offline()};
+ const late=setTimeout(()=>{if(!over)$('skip').hidden=false},15000);$('skip').onclick=done;
+ $('go').onclick=()=>{audio();closeTitle();home()};
+ (async()=>{await Promise.all(Object.keys(NEED).map(pull));clearTimeout(late);at(90,'Building the motorway');await new Promise(q=>setTimeout(q,60));boot3d();at(94);bootWorld();await wait(()=>(W3||W3===0||!window.WORLD3D)&&(G3||G3===0||!window.CAB3D),9000);at(98,'Opening the bridge');await new Promise(q=>setTimeout(q,250));done()})()}
+function closeTitle(){if(!title)return;title=false;document.body.classList.remove('title');CX=2.5;sh=Math.min(PR().done,3);freeViews()}
 fill(250);hud();requestAnimationFrame(loop);
 window.claude?.hot?.snapshot?.(()=>sh<4&&!zen&&(mode=='play'||mode=='hold')?{sh,g,gm,line:LINE.map(m=>m.n)}:{});
 window.claude?.hot?.ready?.(d=>{if(d?.g){if(d.gm=='car'&&!W3)return;gm=d.gm||'lorry';sh=d.sh;const q=(d.line||[]).map(n=>ALL().find(m=>m.n==n)).filter(Boolean);q.length?LINE=q:roll();start(d.g);hold()}});
